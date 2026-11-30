@@ -1,0 +1,7 @@
+# Netlify: publica o site Next.js direto do GitHub (a Netlify reconhece o Next.js sozinha)
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

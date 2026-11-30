@@ -25,9 +25,9 @@ const MENU = [
   { href: "/log", rotulo: "Log" },
 ];
 
-// Site de Transferências (separado, na Vercel). Pode trocar pela variável URL_TRANSFERENCIAS na Vercel.
-const URL_TRANSFERENCIAS = process.env.NEXT_PUBLIC_URL_TRANSFERENCIAS || "https://reentregas-dellys.vercel.app";
-const URL_DEVOLUCOES = process.env.NEXT_PUBLIC_URL_DEVOLUCOES || "https://devolucoes-dellys.vercel.app";
+// Site de Transferências (separado, na Netlify). Pode trocar pela variável URL_TRANSFERENCIAS na Netlify.
+const URL_TRANSFERENCIAS = process.env.NEXT_PUBLIC_URL_TRANSFERENCIAS || "https://reentregas-dellys.netlify.app";
+const URL_DEVOLUCOES = process.env.NEXT_PUBLIC_URL_DEVOLUCOES || "https://devolucoes-dellys.netlify.app";
 
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };

@@ -25,8 +25,9 @@ export async function GET(req) {
   const dentro = (d) => d && d >= de && d <= ate;
 
   const [tr, dv] = await Promise.allSettled([
-    pedir(URL_REENTREGAS, "/api/dados", nome),
-    pedir(URL_DEVOLUCOES, "/api/dados", nome),
+    // só o período pedido (os outros sites filtram antes de mandar: bem menos tráfego)
+    pedir(URL_REENTREGAS, `/api/dados?de=${de}&ate=${ate}`, nome),
+    pedir(URL_DEVOLUCOES, `/api/dados?de=${de}&ate=${ate}`, nome),
   ]);
 
   const erros = {};
