@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import { sb } from "../lib/supabase";
 import { avisarMudanca } from "../lib/hooks";
 
-// Vigia de alterações: de 2 em 2 segundos confere se algo mudou no banco (pela "impressão digital"
+// Vigia de alterações: de 15 em 15 segundos (só com a aba visível) confere se algo mudou no banco (pela "impressão digital"
 // das tabelas) e, se mudou, avisa todas as telas abertas para recarregarem.
-// Também escuta o tempo real do Supabase para avisar na hora, quando estiver disponível.
+// O aviso imediato vem do tempo real do Supabase; a conferência é só uma garantia
+// (antes era a cada 2s em cada aba aberta, o que gastava muito da cota do Supabase).
 export default function Vigia() {
   const ultima = useRef(null);
 
@@ -26,7 +27,7 @@ export default function Vigia() {
     }
 
     async function conferir() {
-      if (parado) return;
+      if (parado || document.hidden) return;
       try {
         const d = await digital();
         if (ultima.current !== null && d !== ultima.current) avisarMudanca();
@@ -35,7 +36,7 @@ export default function Vigia() {
     }
 
     conferir();
-    const intervalo = setInterval(conferir, 2000);
+    const intervalo = setInterval(conferir, 15000);
 
     // tempo real (instantâneo) quando o Supabase Realtime estiver ativo
     let t;

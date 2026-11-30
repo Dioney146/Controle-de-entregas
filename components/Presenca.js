@@ -7,7 +7,7 @@ import { sb } from "../lib/supabase";
 // Quem está no site agora, em qual célula e onde está o mouse (igual ao Google Planilhas).
 // Duas vias, ao mesmo tempo:
 //  1) AO VIVO: o mouse é transmitido pelo canal "broadcast" do Supabase (~15 vezes por segundo);
-//  2) SEGURANÇA: a posição também é gravada na tabela "presenca" e conferida a cada 2 segundos,
+//  2) SEGURANÇA: a posição também é gravada na tabela "presenca" e conferida a cada 15 segundos,
 //     então mesmo se o "ao vivo" cair, todo mundo continua aparecendo.
 
 const CORES = ["#e53935", "#8e24aa", "#3949ab", "#00897b", "#f4511e", "#6d4c41", "#d81b60", "#1e88e5", "#43a047", "#fb8c00"];
@@ -24,10 +24,10 @@ const NOME_PAGINA = {
   "/historico": "Histórico", "/veiculos": "Veículos", "/pessoas": "Motoristas", "/log": "Log",
 };
 
-const ONLINE_ATIVO = 25 * 1000;       // aba aberta: some se ficar 25s sem sinal
+const ONLINE_ATIVO = 60 * 1000;       // aba aberta: some se ficar 60s sem sinal
 const ONLINE_FUNDO = 3 * 60 * 1000;   // aba em segundo plano: navegador desacelera, então tolera 3 min
-const BATIMENTO = 8 * 1000;           // grava "estou aqui" no banco
-const INTERVALO_MOUSE = 66;           // ms entre envios do mouse (~15 por segundo)
+const BATIMENTO = 25 * 1000;          // grava "estou aqui" no banco (aba em segundo plano: a cada ~75s)
+const INTERVALO_MOUSE = 200;          // ms entre envios do mouse (~5 por segundo, economiza a cota do Supabase)
 
 function idCliente() {
   try {
@@ -119,8 +119,14 @@ export default function Presenca({ nome, pagina }) {
     gravarAgora();
     lerTodos();
 
-    const batida = setInterval(() => { gravarAgora(); transmitir(true); }, BATIMENTO);
-    const leitura = setInterval(lerTodos, 2000);
+    let batidas = 0;
+    const batida = setInterval(() => {
+      batidas++;
+      if (document.hidden && batidas % 3) return; // aba escondida: só 1 de cada 3 batidas
+      gravarAgora();
+      if (!document.hidden) transmitir(true);
+    }, BATIMENTO);
+    const leitura = setInterval(() => { if (!document.hidden) lerTodos(); }, 15000);
 
     let t;
     const c = sb().channel("presenca-ao-vivo", { config: { broadcast: { self: false } } })
