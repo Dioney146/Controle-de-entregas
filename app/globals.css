@@ -881,3 +881,70 @@ table.ind-tab-cargas tr.ind-carga-nota td { background: #fafbfc; font-size: .76r
   .ind-filtros .campo-data { display: flex; flex-direction: column; }
   .ind-atalhos .btn { justify-content: center; font-size: .8rem; }
 }
+
+/* ---------- Indicadores: veículos programados ---------- */
+.ind-veic { margin-bottom: 10px; }
+.iv-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.iv-kpi { border: 1px solid var(--borda); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.iv-kpi small { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.iv-kpi b { font-size: 1.25rem; color: #13263b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-kpi em { font-style: normal; font-size: .74rem; color: var(--suave); }
+.iv-kpi.destaque { background: #13263b; border-color: #13263b; }
+.iv-kpi.destaque small, .iv-kpi.destaque em { color: #b8c4d4; }
+.iv-kpi.destaque b { color: #fff; font-size: 1.6rem; }
+.iv-grade { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
+.iv-grade.um { grid-template-columns: minmax(0, 1fr); }
+.iv-sub { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); margin-bottom: 6px; font-weight: 600; }
+.iv-barras { display: flex; flex-direction: column; gap: 3px; }
+.iv-barra { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 120px; align-items: center; gap: 8px; font: inherit; font-size: .8rem; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; text-align: left; color: #334; }
+.iv-barra:hover { background: #f4f7fa; }
+.iv-barra.on { background: #e8f0fb; border-color: #9ec0ea; }
+.iv-barra.apagada { opacity: .45; }
+.iv-rot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.iv-trilho { height: 16px; display: flex; align-items: center; background: #f0f3f7; border-radius: 4px; }
+.iv-trilho i { display: block; height: 100%; min-width: 3px; border-radius: 4px; background: #13263b; }
+.iv-barra.on .iv-trilho i { background: #1d5fbf; }
+.iv-n { text-align: right; white-space: nowrap; color: #13263b; }
+.iv-n small { color: var(--suave); }
+.iv-dias { display: flex; align-items: flex-end; gap: 4px; height: 150px; overflow-x: auto; padding-bottom: 2px; }
+.iv-dia { flex: 1 0 30px; max-width: 54px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; padding: 2px; }
+.iv-dia:hover { background: #f4f7fa; }
+.iv-dia.on { background: #e8f0fb; border-color: #9ec0ea; }
+.iv-dia.apagada { opacity: .45; }
+.iv-dia b { font-size: .76rem; color: #13263b; }
+.iv-col { flex: 1; width: 70%; display: flex; align-items: flex-end; }
+.iv-col i { display: block; width: 100%; min-height: 3px; background: #13263b; border-radius: 4px 4px 0 0; }
+.iv-dia.on .iv-col i { background: #1d5fbf; }
+.iv-dia small { font-size: .66rem; color: var(--suave); white-space: nowrap; }
+.iv-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.iv-filtros input, .iv-filtros select { font: inherit; font-size: .82rem; padding: 6px 8px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; min-height: 34px; }
+.iv-busca { flex: 1 1 220px; }
+table.iv-tab td, table.iv-tab th { white-space: nowrap; }
+.iv-dest { font: inherit; font-size: .8rem; border: 0; background: #eef2f7; color: #13263b; border-radius: 5px; padding: 2px 7px; cursor: pointer; font-weight: 600; }
+.iv-dest:hover { background: #dbe6f4; }
+.iv-sit { display: inline-block; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef1f5; color: #475467; }
+.iv-sit.EM_ROTA { background: #fff4d6; color: #8a5a00; }
+.iv-sit.RETORNOU { background: #dcfce7; color: #166534; }
+.iv-cartoes { display: none; }
+@media (max-width: 1100px) { .iv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .iv-grade { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .iv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .iv-kpi.destaque { grid-column: 1 / -1; }
+  .iv-kpi b { font-size: 1.05rem; }
+  .iv-barra { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) auto; min-height: 36px; }
+  .iv-filtros { display: grid; grid-template-columns: 1fr 1fr; }
+  .iv-filtros .iv-busca { grid-column: 1 / -1; }
+  .iv-filtros input, .iv-filtros select { min-height: 42px; font-size: 16px; width: 100%; min-width: 0; }
+  .iv-tabela { display: none; }
+  .iv-cartoes { display: flex; flex-direction: column; gap: 8px; }
+  .iv-cc { border: 1px solid var(--borda); border-left: 4px solid #13263b; border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
+  .iv-cc-l1 { display: flex; align-items: center; gap: 8px; }
+  .iv-cc-l1 b { font-size: 1rem; }
+  .iv-cc-dest { font-size: .78rem; font-weight: 700; color: #13263b; background: #eef2f7; padding: 1px 7px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .iv-cc-l1 .iv-sit { margin-left: auto; flex: none; }
+  .iv-cc-l2 { font-size: .78rem; color: var(--suave); }
+  .iv-cc-nums { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .82rem; color: #13263b; }
+  .iv-cc-pessoas { font-size: .76rem; color: #475467; }
+}
+@media print { .iv-filtros { display: none; } }
+table.iv-tab td.iv-nome { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
