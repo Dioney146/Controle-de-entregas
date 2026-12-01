@@ -948,3 +948,32 @@ table.iv-tab td, table.iv-tab th { white-space: nowrap; }
 }
 @media print { .iv-filtros { display: none; } }
 table.iv-tab td.iv-nome { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+/* veículos: vários destinos + filtro rápido */
+.iv-atalhos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.iv-atalho { font: inherit; font-size: .8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--borda); background: #fff; color: #13263b; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.iv-atalho b { background: #eef2f7; border-radius: 999px; padding: 0 7px; font-size: .74rem; }
+.iv-atalho:hover { background: #f4f7fa; }
+.iv-atalho.on { background: #1d5fbf; border-color: #1d5fbf; color: #fff; }
+.iv-atalho.on b { background: rgba(255,255,255,.25); }
+.iv-check { display: inline-block; width: 1.2em; color: #1d5fbf; }
+.iv-barra.apagada .iv-check { color: #98a2b3; }
+.iv-dest.on { background: #1d5fbf; color: #fff; }
+.iv-multi { position: relative; }
+.iv-multi-btn { font: inherit; font-size: .82rem; padding: 6px 10px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; min-height: 34px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 200px; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.iv-multi-fundo { position: fixed; inset: 0; z-index: 40; }
+.iv-multi-lista { position: absolute; z-index: 41; top: calc(100% + 4px); left: 0; min-width: 280px; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 10px 30px rgba(15,23,42,.18); padding: 6px; }
+.iv-multi-acoes { display: flex; align-items: center; gap: 8px; padding: 2px 4px 6px; border-bottom: 1px solid #eef1f5; margin-bottom: 4px; position: sticky; top: -6px; background: #fff; }
+.iv-multi-acoes .btn.mini { margin-left: auto; }
+.iv-multi-lista label { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 5px; cursor: pointer; font-size: .82rem; }
+.iv-multi-lista label:hover { background: #f4f7fa; }
+.iv-multi-lista label span { flex: 1; }
+.iv-multi-lista label small { color: var(--suave); }
+.iv-multi-lista input { width: 16px; height: 16px; }
+@media (max-width: 700px) {
+  .iv-atalho { min-height: 38px; font-size: .82rem; }
+  .iv-multi-btn { max-width: none; min-width: 0; min-height: 42px; font-size: 16px; }
+  .iv-multi-lista { position: fixed; left: 12px; right: 12px; top: auto; bottom: 16px; max-height: 70vh; min-width: 0; }
+  .iv-multi-lista label { padding: 10px 6px; font-size: .9rem; }
+  .iv-multi-lista input { width: 20px; height: 20px; }
+}
+@media (max-width: 700px) { .iv-multi-fundo { background: rgba(15,23,42,.45); } }
