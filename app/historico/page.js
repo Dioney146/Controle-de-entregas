@@ -6,6 +6,7 @@ import { useColunas } from "../../lib/colunas";
 import { useTempoReal } from "../../lib/hooks";
 import { useFiltros, ThFiltro } from "../../components/FiltroColuna";
 import { fmtData, fmtHora, fmtDataHora, num, moeda, baixarCSV, corTrans } from "../../lib/util";
+import { gmDe } from "../../lib/gm";
 
 // colunas filtráveis / classificáveis (igual ao Excel)
 const COLUNAS = {
@@ -65,10 +66,10 @@ export default function Historico() {
 
   function exportar() {
     baixarCSV(`historico${de ? "_" + de : ""}${ate ? "_a_" + ate : ""}.csv`,
-      ["DATA", "ZONA", "PLACA", "TRANS", "TIPO", "ENT.", "KG", "MOTORISTA", "ENTREGADORES", "INFOR", "VALOR", "SAIDA", "STATUS", "CANCELADOS", "REENTREGAS", "PENDENTES", "CELULAR DEVOLVIDO", "CHECKOUT", "CHECKOUT POR", "ENVIADO AO HISTORICO", "OBS"],
+      ["DATA", "ZONA", "PLACA", "TRANS", "TIPO", "ENT.", "KG", "MOTORISTA", "ENTREGADORES", "GREENMILE (GM)", "INFOR", "VALOR", "SAIDA", "STATUS", "CANCELADOS", "REENTREGAS", "PENDENTES", "CELULAR DEVOLVIDO", "CHECKOUT", "CHECKOUT POR", "ENVIADO AO HISTORICO", "OBS"],
       filtradas.map((l) => [
         fmtData(l.data), l.zona, l.placa, l.transportadora, l.tipo, l.entregas ?? "",
-        l.kg !== null ? String(l.kg).replace(".", ",") : "", l.motorista, l.entregador, l.destino,
+        l.kg !== null ? String(l.kg).replace(".", ",") : "", l.motorista, l.entregador, gmDe(l)?.quem || "", l.destino,
         l.valor !== null ? String(l.valor).replace(".", ",") : "", fmtHora(l.hora_saida), l.status,
         l.cancelados, l.reentregas, l.pendentes, l.celular_devolvido ? "SIM" : "NÃO",
         fmtDataHora(l.checkout_em), l.checkout_por || "", fmtDataHora(l.arquivado_em), l.obs,
@@ -135,7 +136,7 @@ export default function Historico() {
                 {filtradas.slice(0, limite).map((l) => (
                   <tr key={l.id} data-id={l.id}>
                     <td className="c-data">{fmtData(l.data)}</td><td>{l.zona}</td><td className="placa">{l.placa}</td><td className={corTrans(l.transportadora)}>{l.transportadora}</td>
-                    <td className="n">{l.entregas}</td><td className="n">{num(l.kg)}</td><td>{l.motorista}</td><td>{l.entregador}</td>
+                    <td className="n">{l.entregas}</td><td className="n">{num(l.kg)}</td><td>{l.motorista}{gmDe(l)?.quem === "MOTORISTA" && <span className="gm-tag" title="Leva o celular do GreenMile">GM</span>}</td><td>{l.entregador}{gmDe(l)?.quem === "ENTREGADOR" && <span className="gm-tag" title="Leva o celular do GreenMile">GM</span>}</td>
                     <td>{l.destino}</td><td className="n">{moeda(l.valor)}</td><td>{fmtHora(l.hora_saida) || l.obs}</td>
                     <td className="n">{l.cancelados || ""}</td><td className="n">{l.reentregas || ""}</td><td className="n">{l.pendentes || ""}</td>
                     <td className="c">{l.celular_devolvido ? "✓" : ""}</td>

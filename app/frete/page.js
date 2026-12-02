@@ -14,6 +14,7 @@ import { useUsuario } from "../../components/Casca";
 import { fmtData, fmtDataHora, fmtHora, horaInput, horaParaTimestamp, num, moeda, normPlaca, corTrans, lerNumeroBR } from "../../lib/util";
 import MarcaManual from "../../components/MarcaManual";
 import MarcaTroca from "../../components/MarcaTroca";
+import { gmDe, gmADefinir, semApoio } from "../../lib/gm";
 
 const ROTULO = { PROGRAMADO: "A sair", EM_ROTA: "Saiu", RETORNOU: "Retornou" };
 
@@ -122,6 +123,15 @@ export default function Frete() {
       ? { hora_saida: horaParaTimestamp(l.data, hhmm), status: l.status === "RETORNOU" ? "RETORNOU" : "EM_ROTA" }
       : { hora_saida: null, status: "PROGRAMADO" };
     try { await atualizar(l.id, campos); } catch (e) { alert(e.message); }
+  }
+
+  // GreenMile: marca quem leva o celular (só um por veículo; clicar de novo desmarca)
+  async function definirGM(l, quem) {
+    try { await atualizar(l.id, { gm: quem }); }
+    catch (e) {
+      if (/gm/i.test(e?.message || "")) alert("Falta preparar o banco para o GreenMile: rode o arquivo supabase/20_greenmile.sql no Supabase (SQL Editor).");
+      else alert(e.message);
+    }
   }
 
   async function saiuAgora(l) {
@@ -267,6 +277,7 @@ export default function Frete() {
 
   const aSair = linhas.filter((l) => l.status === "PROGRAMADO").length;
   const semMotorista = linhas.filter((l) => !l.motorista).length;
+  const gmPendentes = linhas.filter(gmADefinir).length;
   const totKg = linhas.reduce((s, l) => s + (Number(l.kg) || 0), 0);
   const totEnt = linhas.reduce((s, l) => s + (Number(l.entregas) || 0), 0);
   const totValor = linhas.reduce((s, l) => s + (Number(l.valor) || 0), 0);
@@ -313,6 +324,7 @@ export default function Frete() {
         <div className="kpi laranja"><span>A sair</span><b>{aSair}</b></div>
         <div className="kpi verde"><span>Saíram</span><b>{linhas.length - aSair}</b></div>
         <div className="kpi"><span>Motorista a definir</span><b>{semMotorista}</b></div>
+        <div className={`kpi ${gmPendentes ? "laranja" : linhas.length ? "verde" : ""}`} title="Veículos com motorista e entregador, mas sem indicar quem leva o celular do GreenMile"><span>GM a definir</span><b>{gmPendentes}</b></div>
         <div className={`kpi ${liberados === linhas.length && linhas.length ? "verde" : "laranja"}`} title="Liberados para o Retorno (monitoramento)"><span>No Retorno</span><b>{liberados} / {linhas.length}</b></div>
         <div className="kpi verde"><span>No histórico</span><b>{linhas.filter((l) => l.arquivado).length} / {linhas.length}</b></div>
         <div className="kpi"><span>Entregas · Peso</span><b>{num(totEnt)} · {num(totKg)} kg</b></div>
@@ -358,8 +370,14 @@ export default function Frete() {
                     <td className="n">{editaPesoValor(l)
                       ? <CampoEditavel tipo="decimal" casas={0} valor={l.kg} largura="5em" className="n" placeholder="peso" aoSalvar={(v) => atualizar(l.id, { kg: v })} />
                       : num(l.kg)}</td>
-                    <td className="col-nome"><SeletorPessoa lista={pessoas} funcao="MOTORISTA" valor={l.motorista} placeholder="motorista…" aoSalvar={(v) => atualizar(l.id, { motorista: v })} /></td>
-                    <td className="col-nome"><SeletorPessoa lista={pessoas} funcao="ENTREGADOR" multiplo valor={l.entregador} placeholder="entregador…" aoSalvar={(v) => atualizar(l.id, { entregador: v })} /></td>
+                    <td className="col-nome"><div className="nome-gm">
+                      <SeletorPessoa lista={pessoas} funcao="MOTORISTA" valor={l.motorista} placeholder="motorista…" aoSalvar={(v) => atualizar(l.id, { motorista: v })} />
+                      <SeloGM linha={l} quem="MOTORISTA" aoMudar={(q) => definirGM(l, q)} />
+                    </div></td>
+                    <td className="col-nome"><div className="nome-gm">
+                      <SeletorPessoa lista={pessoas} funcao="ENTREGADOR" multiplo valor={l.entregador} placeholder="entregador…" aoSalvar={(v) => atualizar(l.id, { entregador: v })} />
+                      <SeloGM linha={l} quem="ENTREGADOR" aoMudar={(q) => definirGM(l, q)} />
+                    </div></td>
                     <td className="c-infor"><CampoEditavel valor={l.destino} largura="12em" aoSalvar={(v) => atualizar(l.id, { destino: v })} /></td>
                     <td className="n">{editaPesoValor(l)
                       ? <CampoEditavel tipo="decimal" valor={l.valor} largura="7em" className="n" placeholder="valor R$" aoSalvar={(v) => atualizar(l.id, { valor: v })} />
@@ -443,6 +461,25 @@ export default function Frete() {
       <datalist id="lista-trans">
         {[...new Set([...veiculos, ...linhas].map((x) => (x.transportadora || "").trim().toUpperCase()).filter(Boolean))].sort().map((t) => <option key={t} value={t} />)}
       </datalist>
+    </>
+  );
+}
+
+// Selo "GM" ao lado do nome: apagado até alguém clicar; verde = leva o celular do GreenMile.
+// Verde claro = automático (entregador "SEM APOIO" -> motorista). Na impressão sai "(GM)".
+function SeloGM({ linha: l, quem, aoMudar }) {
+  const temNome = quem === "MOTORISTA" ? !!l.motorista : !!l.entregador && !semApoio(l.entregador);
+  if (!temNome) return null;
+  const g = gmDe(l);
+  const on = g?.quem === quem;
+  const titulo = on
+    ? g.auto ? "GreenMile automático (sem apoio): o motorista leva o celular" : `O ${quem === "MOTORISTA" ? "motorista" : "entregador"} leva o celular do GreenMile — clique para desmarcar`
+    : `Marcar: o ${quem === "MOTORISTA" ? "motorista" : "entregador"} leva o celular do GreenMile`;
+  return (
+    <>
+      <button type="button" className={`gm-selo nao-imprimir ${on ? (g.auto ? "auto" : "on") : ""}`} aria-pressed={on} title={titulo}
+        onClick={(e) => { e.stopPropagation(); aoMudar(on && !g.auto ? null : quem); }}>GM</button>
+      {on && <span className="so-imprimir gm-imp"> (GM)</span>}
     </>
   );
 }

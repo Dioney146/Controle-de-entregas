@@ -10,6 +10,7 @@ import CampoEditavel from "../../components/CampoEditavel";
 import { useFiltros, ThFiltro } from "../../components/FiltroColuna";
 import { useColunas } from "../../lib/colunas";
 import { fmtData, fmtHora, fmtDataHora, num, corTrans } from "../../lib/util";
+import { gmDe } from "../../lib/gm";
 
 const COLUNAS = {
   data: { valor: (l) => l.data },
@@ -199,8 +200,8 @@ export default function Retorno() {
                       <td className={corTrans(l.transportadora)}>{l.transportadora}</td>
                       <td className="n">{l.entregas}</td>
                       <td className="n">{num(l.kg)}</td>
-                      <td>{l.motorista}</td>
-                      <td>{l.entregador}</td>
+                      <td>{l.motorista}{gmDe(l)?.quem === "MOTORISTA" && <span className="gm-tag" title="Leva o celular do GreenMile">GM</span>}</td>
+                      <td>{l.entregador}{gmDe(l)?.quem === "ENTREGADOR" && <span className="gm-tag" title="Leva o celular do GreenMile">GM</span>}</td>
                       <td>{l.destino}</td>
                       <td>{l.hora_saida ? fmtHora(l.hora_saida) : <span className="t-laranja">a sair</span>}</td>
                       {l.obs || obsAbertas.has(l.id) ? (

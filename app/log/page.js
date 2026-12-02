@@ -11,7 +11,7 @@ import { fmtDataHora, baixarCSV } from "../../lib/util";
 
 const TELA = { saidas: "Frete / Retorno", veiculos: "Veículos", pessoas: "Motoristas", programacao: "Programação", agendamentos: "Agendamentos", notas_agendadas: "Notas agendadas" };
 const CAMPO = {
-  motorista: "Motorista", entregador: "Entregadores", hora_saida: "Saída", status: "Status",
+  motorista: "Motorista", entregador: "Entregadores", gm: "GreenMile (GM)", hora_saida: "Saída", status: "Status",
   cancelados: "Cancelados", reentregas: "Reentregas", pendentes: "Pendentes", celular_devolvido: "Celular devolvido",
   checkout_em: "Checkout", checkout_por: "Checkout por", arquivado: "Enviado ao histórico", liberado_retorno: "Liberado p/ Retorno", manual: "Adicionado à mão", zona: "Zona",
   entregas: "Entregas", destino: "Infor", obs: "Obs", kg: "KG", valor: "Valor", transportadora: "Transportadora",

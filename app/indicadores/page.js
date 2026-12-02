@@ -141,7 +141,7 @@ export default function Indicadores() {
             <button className={`btn mini ${de === somarDias(hoje, -6) && ate === hoje ? "primario" : ""}`} onClick={() => atalho(somarDias(hoje, -6), hoje)}>7 dias</button>
             <button className={`btn mini ${de === inicioDoMes(hoje) && ate === hoje ? "primario" : ""}`} onClick={() => atalho(inicioDoMes(hoje), hoje)}>Este mês</button>
           </div>
-          <button className="btn link" onClick={carregar} disabled={carregando}>{carregando ? "Carregando…" : "↻ Atualizar"}</button>
+          <button className="btn link" onClick={carregar} disabled={carregando}>{carregando ? "Carregando…" : "Atualizar"}</button>
         </div>
         <div className="linha-acoes">
           <span className="sub">Devoluções pela</span>
@@ -412,8 +412,8 @@ function CartaoCarga({ c, cor, rotulo, aberta, alternar, devolucao, chave }) {
         <div><small>Valor</small><b>{moeda(c.valor)}</b></div>
       </div>
       <div className="ind-cc-pessoas">
-        <span>🚚 <b>{c.motorista || "—"}</b></span>
-        <span>📦 <b>{c.entregador || "—"}</b></span>
+        <span>Motorista: <b>{c.motorista || "—"}</b></span>
+        <span>Entregador: <b>{c.entregador || "—"}</b></span>
       </div>
       <div className="ind-cc-ver">{aberta ? "▴ esconder as notas" : `▾ ver ${notas.length} nota(s)`}</div>
       {aberta && (
@@ -437,11 +437,11 @@ const SITUACAO = { PROGRAMADO: "Programado", EM_ROTA: "Em rota", RETORNOU: "Reto
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 // filtro rápido pela DESCRIÇÃO do destino (ex.: "AM-CSUL (AGEN)", "AM-ZNORTE (REENTREGA)")
 const ATALHOS = [
-  { k: "agen", ico: "📅", t: "Agendamentos", re: /AGEN/, dica: "Todos os destinos com AGEN na descrição" },
-  { k: "backlog", ico: "🔁", t: "Backlog + reentregas", re: /BACKLOG|BACK LOG|REENTREG|TRANSF/, dica: "Destinos com BACKLOG, REENTREGA ou TRANSF na descrição" },
-  { k: "top", ico: "⭐", t: "TOP", re: /\bTOP\b/, dica: "Destinos com TOP na descrição" },
-  { k: "apoio", ico: "🤝", t: "Apoio", re: /APOIO/, dica: "Destinos com APOIO na descrição" },
-  { k: "fluvial", ico: "⛴️", t: "Fluvial", re: /FLUVIAL/, dica: "Destinos fluviais" },
+  { k: "agen", t: "Agendamentos", re: /AGEN/, dica: "Todos os destinos com AGEN na descrição" },
+  { k: "backlog", t: "Backlog + reentregas", re: /BACKLOG|BACK LOG|REENTREG|TRANSF/, dica: "Destinos com BACKLOG, REENTREGA ou TRANSF na descrição" },
+  { k: "top", t: "TOP", re: /\bTOP\b/, dica: "Destinos com TOP na descrição" },
+  { k: "apoio", t: "Apoio", re: /APOIO/, dica: "Destinos com APOIO na descrição" },
+  { k: "fluvial", t: "Fluvial", re: /FLUVIAL/, dica: "Destinos fluviais" },
 ];
 const destinoDe = (s) => String(s.destino || s.zona || "").toUpperCase().trim() || "SEM DESTINO";
 const ORDENS = {
@@ -456,6 +456,7 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
   const VAZIO = { dia: "", destinos: [], trans: "", tipo: "", busca: "" };
   const [f, setF] = useState(VAZIO);
   const [abrirDest, setAbrirDest] = useState(false);
+  const [verDest, setVerDest] = useState(false); // gráfico de todos os destinos (escondido até filtrar)
   // marca / desmarca um destino (pode marcar vários)
   const alternarDest = (k) => setF((x) => ({ ...x, destinos: x.destinos.includes(k) ? x.destinos.filter((d) => d !== k) : [...x.destinos, k] }));
   const [ordem, setOrdem] = useState("destino");
@@ -505,16 +506,18 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
     ...x,
     destinos: g.on ? x.destinos.filter((d) => !g.ds.includes(d)) : [...new Set([...x.destinos, ...g.ds])],
   }));
-  const topoDest = Math.max(1, ...porDestino.map((d) => d.n));
+  // barras: só os destinos marcados; sem filtro, ficam escondidas (a não ser que peça "Mostrar todos")
+  const barras = f.destinos.length ? porDestino.filter((d) => f.destinos.includes(d.k)) : verDest ? porDestino : [];
+  const topoBarras = Math.max(1, ...barras.map((d) => d.n));
   const topoDia = Math.max(1, ...porDia.map((d) => d.n));
   const variosDias = new Set(saidas.map((s) => s.data)).size > 1; // o gráfico de dias fica mesmo filtrando
 
   return (
     <section className="cartao ind-veic">
       <div className="ind-tit">
-        <b>🚚 Veículos programados</b>
-        <span className="sub">toque num destino{variosDias ? ", num dia" : ""} ou use os filtros para ver para onde cada carro saiu</span>
-        {filtrando && <button className="btn link" style={{ marginLeft: "auto" }} onClick={() => setF(VAZIO)}>✕ limpar filtros</button>}
+        <b>Veículos programados</b>
+        <span className="sub">use o filtro rápido ou a lista de destinos para ver para onde cada carro saiu</span>
+        {filtrando && <button className="btn link" style={{ marginLeft: "auto" }} onClick={() => setF(VAZIO)}>Limpar filtros</button>}
       </div>
 
       <div className="iv-kpis">
@@ -530,7 +533,7 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
           <span className="iv-sub" style={{ margin: 0 }}>Filtro rápido</span>
           {grupos.map((g) => (
             <button key={g.k} className={`iv-atalho ${g.on ? "on" : ""}`} onClick={() => alternarGrupo(g)} title={`${g.dica}\n${g.ds.join("\n")}`} aria-pressed={g.on}>
-              {g.ico} {g.t} <b>{g.n}</b>
+              {g.t} <b>{g.n}</b>
             </button>
           ))}
           {f.destinos.length > 0 && <span className="sub">{f.destinos.length} destino(s) marcado(s)</span>}
@@ -539,17 +542,27 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
 
       <div className={`iv-grade ${variosDias ? "" : "um"}`}>
         <div>
-          <div className="iv-sub">Para onde saíram · carros por destino <span style={{ textTransform: "none", fontWeight: 400 }}>(toque para marcar um ou vários)</span></div>
-          <div className="iv-barras">
-            {porDestino.map((d) => (
-              <button key={d.k} className={`iv-barra ${marcado(d.k) ? "on" : ""} ${f.destinos.length && !marcado(d.k) ? "apagada" : ""}`} onClick={() => alternarDest(d.k)} aria-pressed={marcado(d.k)} title={`${d.k}: ${d.n} carro(s) · ${num(d.entregas)} entregas · ${moeda(d.valor)}`}>
-                <span className="iv-rot"><span className="iv-check">{marcado(d.k) ? "☑" : "☐"}</span>{d.k}</span>
-                <span className="iv-trilho"><i style={{ width: `${(d.n / topoDest) * 100}%` }} /></span>
-                <span className="iv-n"><b>{d.n}</b> <small>· {num(d.entregas)} ent.</small></span>
-              </button>
-            ))}
-            {!porDestino.length && <div className="vazio">{carregando ? "Carregando…" : "Nenhum veículo no período."}</div>}
+          <div className="iv-sub iv-sub-linha">
+            <span>Carros por destino{f.destinos.length ? " · selecionados" : ""}</span>
+            {!f.destinos.length && porDestino.length > 0 && (
+              <button className="btn link" onClick={() => setVerDest(!verDest)}>{verDest ? "Ocultar" : `Mostrar todos (${porDestino.length})`}</button>
+            )}
           </div>
+          {barras.length > 0 ? (
+            <div className="iv-barras">
+              {barras.map((d) => (
+                <button key={d.k} className={`iv-barra ${marcado(d.k) ? "on" : ""}`} onClick={() => alternarDest(d.k)} aria-pressed={marcado(d.k)} title={`${d.k}: ${d.n} carro(s) · ${num(d.entregas)} entregas · ${moeda(d.valor)}`}>
+                  <span className="iv-rot"><span className={`iv-check ${marcado(d.k) ? "on" : ""}`} aria-hidden="true" />{d.k}</span>
+                  <span className="iv-trilho"><i style={{ width: `${(d.n / topoBarras) * 100}%` }} /></span>
+                  <span className="iv-n"><b>{d.n}</b> <small>· {num(d.entregas)} ent.</small></span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="iv-vazio-dest">
+              {carregando ? "Carregando…" : !porDestino.length ? "Nenhum veículo no período." : `${porDestino.length} destinos no período. Selecione pelo filtro rápido ou pela lista de destinos para ver o detalhe.`}
+            </div>
+          )}
         </div>
         {variosDias && (
           <div>
@@ -568,7 +581,7 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
       </div>
 
       <div className="iv-filtros">
-        <input className="iv-busca" placeholder="🔍 Placa, motorista, entregador…" value={f.busca} onChange={(e) => pf("busca", e.target.value)} />
+        <input className="iv-busca" placeholder="Buscar placa, motorista ou entregador" value={f.busca} onChange={(e) => pf("busca", e.target.value)} />
         <div className="iv-multi">
           <button type="button" className="iv-multi-btn" onClick={() => setAbrirDest(!abrirDest)} aria-expanded={abrirDest}>
             {f.destinos.length === 0 ? "Todos os destinos" : f.destinos.length === 1 ? f.destinos[0] : `${f.destinos.length} destinos`} <span>▾</span>
@@ -663,7 +676,7 @@ function Veiculos({ saidas, cargasRe, cargasDev, carregando }) {
                     {r.re ? <span style={{ color: CAT.REENTREGA.cor }}><b>{r.re}</b> reentr.</span> : null}
                     {r.dev ? <span style={{ color: CAT.DEVOLVIDO.cor }}><b>{r.dev}</b> devol.</span> : null}
                   </div>
-                  <div className="iv-cc-pessoas">🚚 {s.motorista || "—"} · 📦 {s.entregador || "—"}</div>
+                  <div className="iv-cc-pessoas">Motorista: {s.motorista || "—"} · Entregador: {s.entregador || "—"}</div>
                 </div>
               );
             })}
